@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICF Clinical Reasoning Progression - DPTV 840</title>
+    <style>
+        /* DESIGN REQUIREMENTS: White background, black text, red accents, clean professional layout, large readable font */
+        :root {
+            --primary-bg: #ffffff;
+            --text-main: #1a1a1a;
+            --text-muted: #4a4a4a;
+            --accent-red: #cc0000;
+            --accent-red-hover: #990000;
+            --border-color: #e0e0e0;
+            --card-bg: #fafafa;
+            --success-green: #2e7d32;
+            --error-red: #c62828;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            font-size: 18px;
+            margin: 0;
+            padding: 20px;
+        }
+
+        #app-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1, h2, h3 {
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            border-bottom: 3px solid var(--accent-red);
+            padding-bottom: 10px;
+        }
+
+        /* Controls / Toggles */
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            font-size: 16px;
+            padding: 10px 20px;
+            cursor: pointer;
+            border: 2px solid var(--accent-red);
+            background-color: white;
+            color: var(--accent-red);
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background-color: #ffe6e6;
+        }
+
+        button.active {
+            background-color: var(--accent-red);
+            color: white;
+        }
+
+        button.primary-action {
+            background-color: var(--accent-red);
+            color: white;
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            font-size: 18px;
+        }
+
+        button.primary-action:hover {
+            background-color: var(--accent-red-hover);
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .vignette-box {
+            background-color: #fff;
+            border-left: 5px solid var(--accent-red);
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            font-style: italic;
+            color: var(--text-muted);
+        }
+
+        /* Inputs and Selects */
+        select, input[type="text"] {
+            font-size: 16px;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            width: 100%;
+            max-width: 350px;
+            margin-top: 10px;
+            font-family: inherit;
+        }
+
+        input[type="text"] {
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .problem-row {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .problem-row:last-child {
+            border-bottom: none;
+        }
+
+        .problem-text {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .feedback {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            display: none;
+            font-size: 16px;
+        }
+
+        .feedback.correct {
+            display: block;
+            background-color: #e8f5e9;
+            color: var(--success-green);
+            border: 1px solid #c8e6c9;
+        }
+
+        .feedback.incorrect {
+            display: block;
+            background-color: #ffebee;
+            color: var(--error-red);
+            border: 1px solid #ffcdd2;
+        }
+
+        /* Level 2 Specific */
+        .checkbox-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        .checkbox-row input[type="checkbox"] {
+            margin-top: 6px;
+            transform: scale(1.5);
+            cursor: pointer;
+        }
+        .checkbox-content {
+            flex-grow: 1;
+        }
+        
+        /* Level 3 Specific */
+        .l3-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: end;
+        }
+        @media (max-width: 600px) {
+            .l3-grid { grid-template-columns: 1fr; gap: 10px; }
+            select { max-width: 100%; }
+        }
+
+        #model-answer {
+            display: none;
+            background-color: #f1f8e9;
+            border: 1px solid #c5e1a5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+
+        #score-board {
+            background-color: var(--text-main);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <h1>ICF Clinical Reasoning Progression</h1>
+    <p>Master the International Classification of Functioning, Disability and Health (ICF) model through clinical synthesis.</p>
+    
+    <div class="controls">
+        <button id="btn-level1" class="active" onclick="loadLevel(1)">Level 1: Guided (Easy)</button>
+        <button id="btn-level2" onclick="loadLevel(2)">Level 2: Extraction (Medium)</button>
+        <button id="btn-level3" onclick="loadLevel(3)">Level 3: Synthesis (Hard)</button>
+    </div>
+
+    <div id="content-area">
+        </div>
+</div>
+
+<script>
+    // ============================================================================
+    // FACULTY CONTROL CENTER: EDIT CASE DATA, ANSWERS, AND FEEDBACK HERE
+    // ============================================================================
+    const caseData = {
+        domains: [
+            "Select ICF Domain...",
+            "Health Condition",
+            "Body Function Impairment",
+            "Body Structure Impairment",
+            "Activity Limitation",
+            "Participation Restriction",
+            "Contextual Factors (Personal)",
+            "Contextual Factors (Environmental)",
+            "Not a Clinical Problem"
+        ],
+        
+        level1: {
+            title: "Level 1: Guided Categorization",
+            instructions: "Review the following list of clinical problems commonly seen in geriatric physical therapy. For each problem, select the appropriate ICF domain.",
+            problems: [
+                {
+                    text: "Dual-energy X-ray absorptiometry (DEXA) reveals a T-score of -2.8 in the lumbar spine.",
+                    correctDomain: "Body Structure Impairment",
+                    feedback: "Correct! The T-score reflects bone mineral density, which is a structural impairment of the skeletal system. (Osteoporosis itself would be the Health Condition)."
+                },
+                {
+                    text: "Patient is unable to safely navigate the three stairs to enter their home.",
+                    correctDomain: "Activity Limitation",
+                    feedback: "Correct! Navigating stairs is a specific physical action/task executed by the individual, making it an Activity Limitation."
+                },
+                {
+                    text: "Patient reports a loss of independence and severe fatigue, leading them to stop attending their weekly community bingo game.",
+                    correctDomain: "Participation Restriction",
+                    feedback: "Correct! Attending a community event involves life situations and societal involvement. Missing it is a Participation Restriction."
+                },
+                {
+                    text: "Patient lives alone in a two-story home with no grab bars in the shower.",
+                    correctDomain: "Contextual Factors (Environmental)",
+                    feedback: "Correct! The home layout and lack of adaptive equipment are external environmental factors that impact functioning."
+                },
+                {
+                    text: "Loss of Type II fast-twitch muscle fibers (Sarcopenia).",
+                    correctDomain: "Body Structure Impairment",
+                    feedback: "Correct! Muscle fiber loss is an anatomical/structural change. (The resulting weakness would be a Body Function Impairment)."
+                },
+                {
+                    text: "Patient is 8 weeks post-op from a Right Total Knee Arthroplasty (TKA).",
+                    correctDomain: "Health Condition",
+                    feedback: "Correct! A surgical procedure/medical diagnosis acts as the overarching Health Condition in the ICF model."
+                }
+            ]
+        },
+
+        level2: {
+            title: "Level 2: Extraction & Categorization",
+            instructions: "Read the following patient profile. Identify which items in the list below represent actual clinical problems, check their boxes, and categorize each into the correct ICF domain.",
+            vignette: "Arthur is a 72-year-old male referred to pelvic health physical therapy for mixed urinary incontinence following a recent prostatectomy for prostate cancer. During the evaluation, he appears tearful, complains of profound somatic fatigue, and scores a positive on the PHQ-2 depression screening. Additionally, Arthur recently received a leukocyte-rich PRP injection in his left knee for chronic osteoarthritis. The knee is currently hot, swollen, and highly painful, which completely prevents him from standing up from his favorite low recliner or walking to the mailbox. He states his greatest frustration is feeling 'too exhausted and embarrassed' to play with his grandchildren.",
+            items: [
+                {
+                    text: "Prostate cancer / Recent prostatectomy",
+                    isProblem: true,
+                    correctDomain: "Health Condition",
+                    feedback: "Correct. This is the medical diagnosis/disease state."
+                },
+                {
+                    text: "Mixed urinary incontinence",
+                    isProblem: true,
+                    correctDomain: "Body Function Impairment",
+                    feedback: "Correct. Incontinence is an impairment of genitourinary function."
+                },
+                {
+                    text: "72-year-old male",
+                    isProblem: false,
+                    correctDomain: "Not a Clinical Problem",
+                    feedback: "Correct. Age and gender are personal factors, but generally not 'clinical problems' to be solved in therapy."
+                },
+                {
+                    text: "Positive PHQ-2 / Tearful / Profound fatigue",
+                    isProblem: true,
+                    correctDomain: "Body Function Impairment",
+                    feedback: "Correct. Depression symptoms and somatic fatigue represent impairments in global mental functions."
+                },
+                {
+                    text: "Knee is hot, swollen, and highly painful",
+                    isProblem: true,
+                    correctDomain: "Body Function Impairment",
+                    feedback: "Correct. Pain and swelling are impairments of physiological body functions."
+                },
+                {
+                    text: "Unable to stand up from recliner or walk to mailbox",
+                    isProblem: true,
+                    correctDomain: "Activity Limitation",
+                    feedback: "Correct. Standing and walking are fundamental actions/tasks, categorizing them as Activity Limitations."
+                },
+                {
+                    text: "Favorite low recliner",
+                    isProblem: false,
+                    correctDomain: "Not a Clinical Problem",
+                    feedback: "Correct. While it might be an environmental barrier to standing, the recliner itself is not the clinical problem."
+                },
+                {
+                    text: "Unable to play with grandchildren due to exhaustion/embarrassment",
+                    isProblem: true,
+                    correctDomain: "Participation Restriction",
+                    feedback: "Correct. Fulfilling the familial role of a grandparent is a complex life situation, making its disruption a Participation Restriction."
+                }
+            ]
+        },
+
+        level3: {
+            title: "Level 3: Clinical Synthesis",
+            instructions: "Read the following clinical vignette. List the patient's top 6 problems and classify each to its ICF category. Focus on clinical reasoning.",
+            vignette: "Louise is an 82-year-old female receiving home health physical therapy. She was recently discharged from the hospital following an exacerbation of COPD and a mild Urinary Tract Infection (UTI). Her daughter reports that Louise has had a gradual, insidious worsening of her memory over the past two years, frequently getting lost on familiar driving routes (Dementia). However, today Louise presents with acute hyper-alertness, disorganized thinking, and impulsivity, attempting to stand from her chair without her walker despite severe unsteadiness (Delirium). Physiologically, Louise meets 4 out of the 5 criteria for the Fried Frailty Phenotype. During your assessment, her SpO2 drops to 88% upon standing. Her daughter, who is her primary caregiver, is actively crying during the session, stating she is overwhelmed, exhausted, and unsure how to keep her mother safe in their cluttered, single-story home.",
+            modelAnswer: [
+                {
+                    problem: "Delirium (Acute hyper-alertness, disorganized thinking, impulsivity)",
+                    domain: "Health Condition OR Body Function Impairment",
+                    rationale: "Can be classified as the acute Health Condition driving the immediate crisis, or as an Impairment of global mental functions."
+                },
+                {
+                    problem: "COPD / SpO2 drops to 88% upon standing",
+                    domain: "Health Condition OR Body Function Impairment",
+                    rationale: "COPD is the Health Condition. The oxygen desaturation is an Impairment of cardiovascular/respiratory Body Function."
+                },
+                {
+                    problem: "Severe unsteadiness / Fall Risk (standing without walker)",
+                    domain: "Activity Limitation OR Body Function Impairment",
+                    rationale: "Unsteadiness is an impairment of neuromusculoskeletal function; the inability to safely stand/transfer is an Activity Limitation."
+                },
+                {
+                    problem: "Frailty (Meets 4/5 Fried criteria)",
+                    domain: "Health Condition OR Body Function Impairment",
+                    rationale: "Frailty operates as a systemic syndrome (Health Condition) encompassing multiple Body Function Impairments (weakness, exhaustion)."
+                },
+                {
+                    problem: "Caregiver Burden / Cluttered Home",
+                    domain: "Contextual Factors (Environmental)",
+                    rationale: "The exhausted daughter and the cluttered layout act as immediate external environmental barriers to Louise's safety and care."
+                },
+                {
+                    problem: "Dementia / Getting lost driving",
+                    domain: "Health Condition AND Participation Restriction",
+                    rationale: "Dementia is the Health Condition. Getting lost while driving disrupts community mobility and independence, causing a Participation Restriction."
+                }
+            ],
+            feedbackText: "Compare your prioritized list to the model answer above. Notice how one clinical finding (like getting lost driving) can bridge multiple domains. In clinical practice, prioritizing the acute medical emergency (Delirium, Hypoxia) over the chronic condition (Dementia) is critical."
+        }
+    };
+
+    // ============================================================================
+    // APPLICATION LOGIC
+    // ============================================================================
+    
+    let currentLevel = 1;
+    let scores = { level1: 0, level2: 0 };
+
+    function loadLevel(level) {
+        currentLevel = level;
+        
+        // Update Buttons
+        document.getElementById('btn-level1').classList.remove('active');
+        document.getElementById('btn-level2').classList.remove('active');
+        document.getElementById('btn-level3').classList.remove('active');
+        document.getElementById(`btn-level${level}`).classList.add('active');
+
+        const contentArea = document.getElementById('content-area');
+        contentArea.innerHTML = ''; // Clear current content
+
+        if (level === 1) renderLevel1(contentArea);
+        if (level === 2) renderLevel2(contentArea);
+        if (level === 3) renderLevel3(contentArea);
+    }
+
+    function createSelectOptions() {
+        return caseData.domains.map((domain, index) => {
+            return `<option value="${domain}" ${index === 0 ? 'disabled selected' : ''}>${domain}</option>`;
+        }).join('');
+    }
+
+    // --- LEVEL 1 RENDER & CHECK ---
+    function renderLevel1(container) {
+        let html = `<h2>${caseData.level1.title}</h2>`;
+        html += `<p>${caseData.level1.instructions}</p>`;
+        html += `<div class="card">`;
+        
+        caseData.level1.problems.forEach((item, index) => {
+            html += `
+                <div class="problem-row">
+                    <div class="problem-text">${index + 1}. ${item.text}</div>
+                    <select id="l1-select-${index}">
+                        ${createSelectOptions()}
+                    </select>
+                    <div id="l1-feedback-${index}" class="feedback"></div>
+                </div>
+            `;
+        });
+        
+        html += `<button class="primary-action" onclick="checkLevel1()">Check Answers</button>`;
+        html += `</div>`;
+        container.innerHTML = html;
+    }
+
+    function checkLevel1() {
+        let correctCount = 0;
+        caseData.level1.problems.forEach((item, index) => {
+            const select = document.getElementById(`l1-select-${index}`);
+            const feedback = document.getElementById(`l1-feedback-${index}`);
+            const selectedVal = select.value;
+
+            if (selectedVal === item.correctDomain) {
+                feedback.className = 'feedback correct';
+                feedback.innerHTML = `<strong>✓ Correct!</strong> ${item.feedback}`;
+                correctCount++;
+                select.disabled = true;
+            } else {
+                feedback.className = 'feedback incorrect';
+                feedback.innerHTML = `<strong>✗ Incorrect.</strong> Think about whether this describes the disease itself, an anatomical structure, a physiological function, a specific action, or life involvement. Hint: Avoid Activity vs Participation confusion.`;
+            }
+        });
+        scores.level1 = correctCount;
+        updateScoreBoard();
+    }
+
+    // --- LEVEL 2 RENDER & CHECK ---
+    function renderLevel2(container) {
+        let html = `<h2>${caseData.level2.title}</h2>`;
+        html += `<p>${caseData.level2.instructions}</p>`;
+        html += `<div class="vignette-box">${caseData.level2.vignette}</div>`;
+        html += `<div class="card">`;
+
+        caseData.level2.items.forEach((item, index) => {
+            html += `
+                <div class="problem-row checkbox-row">
+                    <input type="checkbox" id="l2-check-${index}" onchange="toggleSelect(${index})">
+                    <div class="checkbox-content">
+                        <div class="problem-text">${item.text}</div>
+                        <select id="l2-select-${index}" style="display:none;">
+                            ${createSelectOptions()}
+                        </select>
+                        <div id="l2-feedback-${index}" class="feedback"></div>
+                    </div>
+                </div>
+            `;
+        });
+
+        html += `<button class="primary-action" onclick="checkLevel2()">Submit Categorization</button>`;
+        html += `</div>`;
+        container.innerHTML = html;
+    }
+
+    function toggleSelect(index) {
+        const checkbox = document.getElementById(`l2-check-${index}`);
+        const select = document.getElementById(`l2-select-${index}`);
+        select.style.display = checkbox.checked ? 'block' : 'none';
+        if(!checkbox.checked) select.value = caseData.domains[0]; // Reset on uncheck
+    }
+
+    function checkLevel2() {
+        let correctCount = 0;
+        const totalChecks = caseData.level2.items.length;
+
+        caseData.level2.items.forEach((item, index) => {
+            const checkbox = document.getElementById(`l2-check-${index}`);
+            const select = document.getElementById(`l2-select-${index}`);
+            const feedback = document.getElementById(`l2-feedback-${index}`);
+            
+            const isChecked = checkbox.checked;
+            const selectedVal = select.value;
+
+            if (item.isProblem) {
+                if (isChecked && selectedVal === item.correctDomain) {
+                    feedback.className = 'feedback correct';
+                    feedback.innerHTML = `<strong>✓ Perfect Extraction & Categorization!</strong> ${item.feedback}`;
+                    correctCount++;
+                    checkbox.disabled = true;
+                    select.disabled = true;
+                } else if (isChecked && selectedVal !== item.correctDomain) {
+                    feedback.className = 'feedback incorrect';
+                    feedback.innerHTML = `<strong>✗ Extracted correctly, but wrong category.</strong> Try again. Remember the difference between Impairment (body system) and Activity (task execution).`;
+                } else {
+                    feedback.className = 'feedback incorrect';
+                    feedback.innerHTML = `<strong>✗ Missed Problem.</strong> This is a valid clinical problem that needs to be addressed. Check the box and categorize it.`;
+                }
+            } else {
+                if (isChecked) {
+                    feedback.className = 'feedback incorrect';
+                    feedback.innerHTML = `<strong>✗ Over-extraction.</strong> ${item.feedback}`;
+                } else {
+                    feedback.className = 'feedback correct';
+                    feedback.innerHTML = `<strong>✓ Correctly Ignored.</strong> ${item.feedback}`;
+                    correctCount++;
+                    checkbox.disabled = true;
+                }
+            }
+        });
+        scores.level2 = correctCount;
+        updateScoreBoard();
+    }
+
+    // --- LEVEL 3 RENDER & CHECK ---
+    function renderLevel3(container) {
+        let html = `<h2>${caseData.level3.title}</h2>`;
+        html += `<p>${caseData.level3.instructions}</p>`;
+        html += `<div class="vignette-box">${caseData.level3.vignette}</div>`;
+        html += `<div class="card">`;
+
+        for(let i=1; i<=6; i++) {
+            html += `
+                <div class="problem-row l3-grid">
+                    <div>
+                        <label class="problem-text">Problem ${i}</label>
+                        <input type="text" id="l3-text-${i}" placeholder="Enter clinical problem...">
+                    </div>
+                    <div>
+                        <label class="problem-text">ICF Category</label>
+                        <select id="l3-select-${i}">
+                            ${createSelectOptions()}
+                        </select>
+                    </div>
+                </div>
+            `;
+        }
+
+        html += `<button class="primary-action" onclick="showLevel3Model()">Submit & Compare with Faculty Model</button>`;
+        html += `</div>`;
+
+        // Model Answer Box (Hidden initially)
+        html += `<div id="model-answer">`;
+        html += `<h3>Faculty Model Answer & Clinical Reasoning</h3>`;
+        html += `<ul>`;
+        caseData.level3.modelAnswer.forEach(ans => {
+            html += `<li><strong>${ans.problem}</strong><br><em>Domain: ${ans.domain}</em><br>${ans.rationale}</li><br>`;
+        });
+        html += `</ul>`;
+        html += `<p><strong>Takeaway:</strong> ${caseData.level3.feedbackText}</p>`;
+        html += `</div>`;
+
+        container.innerHTML = html;
+    }
+
+    function showLevel3Model() {
+        document.getElementById('model-answer').style.display = 'block';
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    // --- UTILS ---
+    function updateScoreBoard() {
+        let existingScore = document.getElementById('score-board');
+        if(!existingScore) {
+            existingScore = document.createElement('div');
+            existingScore.id = 'score-board';
+            document.getElementById('app-container').appendChild(existingScore);
+        }
+        existingScore.innerHTML = `Current Progress: Level 1 (${scores.level1}/${caseData.level1.problems.length}) | Level 2 (${scores.level2}/${caseData.level2.items.length})`;
+    }
+
+    // Initialize App
+    window.onload = () => {
+        loadLevel(1);
+    };
+
+</script>
+</body>
+</html>
